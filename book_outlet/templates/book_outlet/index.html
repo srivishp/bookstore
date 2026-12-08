@@ -1,0 +1,16 @@
+{%extends "book_outlet/base.html"%}
+
+{%block title%}ALL BOOKS{%endblock%}
+
+{%block content%}
+<ul>
+    {%for book in books%}
+
+    <li>
+{{book.title}} (Rating: {{book.rating}})
+
+    </li>
+    {%endfor%}
+</ul>
+
+{%endblock%}
