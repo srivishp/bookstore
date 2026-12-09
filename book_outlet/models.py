@@ -1,6 +1,8 @@
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.urls import reverse
+from django.utils.text import slugify
+
 # Create your models here.
 
 # % If the structure/schema of the model(title, rating etc...) is changed then we have to run makemigrations & migrate again in the terminal
@@ -17,16 +19,31 @@ class Book(models.Model):
     # blank = True allows the field to be empty
     author = models.CharField(null=True, max_length=30)
     isBestSelling = models.BooleanField(default=False)
+    # Adding a slug field
+    # shows /the-hobbit in the url instead of /0 or something. Keeps it elegant for viewers and for search engines
+    #! Everytime a  new field is added to the DB, we must do makemigrations & migrate in the shell or else the DB and code won't sync
+    slug = models.SlugField(default="", null=False)
 
     # > get_absolute_url() is a model method that returns the canonical URL path for a specific model instance.
     # # It keeps your links consistent across templates, views, and the Django admin instead of hardcoding paths everywhere.
+
     def get_absolute_url(self):
-        # Using get_absolute_url & reverse funtion to build the URL for the details page using the id
+        # Using get_absolute_url & reverse funtion to build the URL for the details page using the id(later we have changed the id to slug)
         # * Here, this method, the reverse function and the id of the book are all provided by django
-        return reverse("book-detail", args=[self.id])
+        return reverse("book-detail", args=[self.slug])
+
+    # % Overriding the built-in save() method
+    # ? Also, forwarding extra arguments (args & keyword args)
+
+    def save(self, *args, **kwargs):
+        # Using the built in slugify method to transform strings to slugs
+        self.slug = slugify(self.title)
+        # the super() & arguments ensure Django's built-in functionality of the save() method still works
+        super().save(*args, **kwargs)
 
     # > This method exists on every class in Python which we are overriding
     # We are using this to output our book data
     # Using self method to refer the data in the class itself
+
     def __str__(self):
         return f"{self.title}; Rating:({self.rating})"
