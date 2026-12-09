@@ -7,6 +7,8 @@ from django.db.models import Avg
 
 def index(request):
     # We don't want to repeat queries to the DB as it affects performance
+    # > The below query is performed on the DB level so performance will be good
+    # any methods like all(), or order_by() are performed on DB and then fetched, but not fetched and performed in Python
     books = Book.objects.all()  # query set
     num_books = books.count()
     # Avg is a constructor here
