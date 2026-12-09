@@ -18,14 +18,18 @@ class Book(models.Model):
         validators=[MinValueValidator(1), MaxValueValidator(5)])
     # null = True says this value can be null. If you don't set it, Django will ask you.
     # blank = True allows the field to be empty
-    author = models.CharField(null=True, max_length=30)
+    author = models.CharField(blank=True, max_length=30)
     isBestSelling = models.BooleanField(default=False)
     # Adding a slug field
     # shows /the-hobbit in the url instead of /0 or something. Keeps it elegant for viewers and for search engines
     # % For the fields that are most used, like the slug, which is used every time someone opens a book, we acan improve the performance by using db_index
     # db_index tells django that this is an index of a database, so the performance is improved
     # ? Creating an index itself decreases performance so we should use it only for the most frequently used items
-    slug = models.SlugField(default="", null=False, db_index=True)
+    # > blank also takes admin the user dashboard into consideration (as the field is required there, but we are programatically setting a slug here)
+    # > Setting editable= False tells Django that this field should not be editable in the admin Dashboard (so the field won't even show up in the dash)
+    # We need both blank = True & editable = False for this field
+    # ? But we may want to see the pre-populated slug url as we type the title, so there are other ways to do that in the admin.py file
+    slug = models.SlugField(default="", blank=True, null=False, db_index=True)
 
     # > get_absolute_url() is a model method that returns the canonical URL path for a specific model instance.
     # # It keeps your links consistent across templates, views, and the Django admin instead of hardcoding paths everywhere.
@@ -38,11 +42,12 @@ class Book(models.Model):
     # % Overriding the built-in save() method
     # ? Also, forwarding extra arguments (args & keyword args)
 
-    def save(self, *args, **kwargs):
-        # Using the built in slugify method to transform strings to slugs
-        self.slug = slugify(self.title)
-        # the super() & arguments ensure Django's built-in functionality of the save() method still works
-        super().save(*args, **kwargs)
+    # % WE NEED TO REMOVE THIS BLOCK ENTIRELY BECAUSE ADMIN FILE HANDLES SLUGFIELD AUTOMATICALLY
+    # def save(self, *args, **kwargs):
+    #     # Using the built in slugify method to transform strings to slugs
+    #     self.slug = slugify(self.title)
+    #     # the super() & arguments ensure Django's built-in functionality of the save() method still works
+    #     super().save(*args, **kwargs)
 
     # > This method exists on every class in Python which we are overriding
     # We are using this to output our book data
