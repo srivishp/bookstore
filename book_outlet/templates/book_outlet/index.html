@@ -7,7 +7,12 @@
     {%for book in books%}
 
     <li>
-{{book.title}} (Rating: {{book.rating}})
+        {% comment %}
+        > Here, we are using the get_absolute_url method we implemented in the models.py
+         % Here we are not executing that method, but just pointing at it. Therefore, no () at the end of get_absolute_url
+        ? Instead of using the {% url "url-name" book.id} we are doing that logic in the Python file and simply fetching that here in the HTML template
+        {% endcomment %}
+<a href="{{book.get_absolute_url}}" >{{book.title}}</a> (Rating: {{book.rating}})
 
     </li>
     {%endfor%}
