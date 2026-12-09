@@ -54,4 +54,4 @@ class Book(models.Model):
     # Using self method to refer the data in the class itself
 
     def __str__(self):
-        return f"{self.title}; Rating:({self.rating})"
+        return f"{self.title}"

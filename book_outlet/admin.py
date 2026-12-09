@@ -25,6 +25,9 @@ class BookAdmin(admin.ModelAdmin):
     # Django can understand that this is a SlugField in models.py and calls slugify under the hood and displays it correctly
     prepopulated_fields = {"slug": prepopulateTitle}
 
+    list_filter = ("author", "rating",)
+    list_display = ("title", "author",)
+
 
 # % Create an admin super user by running python manage.py createsuperuser
 # > Then register the Book model here
