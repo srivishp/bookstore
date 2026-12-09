@@ -9,9 +9,10 @@ from django.utils.text import slugify
 
 
 class Book(models.Model):
+    #! Everytime a new field is added to the DB, we must do makemigrations & migrate in the shell or else the DB and code won't sync
     # Check django docs for the below Fields
     # ? Django will automatically pluralize and create a Books table
-    # It will also create an id field automatically
+    # It will also create an id field automatically, that field will automatically have a db_index. We are using the id as a primary key, although we can set primaryKey = true for other fields
     title = models.CharField(max_length=80)
     rating = models.IntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)])
@@ -21,8 +22,10 @@ class Book(models.Model):
     isBestSelling = models.BooleanField(default=False)
     # Adding a slug field
     # shows /the-hobbit in the url instead of /0 or something. Keeps it elegant for viewers and for search engines
-    #! Everytime a  new field is added to the DB, we must do makemigrations & migrate in the shell or else the DB and code won't sync
-    slug = models.SlugField(default="", null=False)
+    # % For the fields that are most used, like the slug, which is used every time someone opens a book, we acan improve the performance by using db_index
+    # db_index tells django that this is an index of a database, so the performance is improved
+    # ? Creating an index itself decreases performance so we should use it only for the most frequently used items
+    slug = models.SlugField(default="", null=False, db_index=True)
 
     # > get_absolute_url() is a model method that returns the canonical URL path for a specific model instance.
     # # It keeps your links consistent across templates, views, and the Django admin instead of hardcoding paths everywhere.
