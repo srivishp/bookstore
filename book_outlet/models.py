@@ -5,6 +5,15 @@ from django.utils.text import slugify
 
 # Create your models here.
 
+
+# Creating an Address class to show One-to-One relationship
+class Address(models.Model):
+    street = models.CharField(max_length=80)
+    pin_code = models.CharField(max_length=6)
+    city = models.CharField(max_length=80)
+    country = models.CharField(max_length=80)
+
+
 # We are creating another class for Author
 # Stores Author data with a One-to-Many relationship with books.
 
@@ -12,6 +21,13 @@ from django.utils.text import slugify
 class Author(models.Model):
     first_name = models.CharField(max_length=50)
     last_name = models.CharField(max_length=50)
+
+    def full_name(self):
+        # This method below will display the names properly or else it just shows Author (object) instead of names
+        return f"{self.first_name} {self.last_name}"
+
+    def __str__(self):
+        return self.full_name()
 
 
 class Book(models.Model):
