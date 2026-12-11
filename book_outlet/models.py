@@ -6,6 +6,7 @@ from django.utils.text import slugify
 # Create your models here.
 
 # We are creating another class for Author
+# Stores Author data with a One-to-Many relationship with books.
 
 
 class Author(models.Model):
@@ -24,8 +25,11 @@ class Book(models.Model):
     # % This is a one to many relationship. One author can have many books, but a book can only have one author.
     # Here, on_delete handles deletions of an author.
     # If an author is deleted, we can either delete all their books or set the author to null. We will set it to CASCADE.
+    # ? related_name tells django what class we are relating Author to. If nothing is set Django by default does "book_set"
+    # ? Takes lowercase of class name and appends _set to it. In the shell we can do, jrr.books and we get list of books by jrr tolkien
+    # Of course we need to set jrr = Author.objects.get(...) before we run this
     author = models.ForeignKey(
-        Author, on_delete=models.CASCADE, null=True)
+        Author, on_delete=models.CASCADE, null=True, related_name="books")
     isBestSelling = models.BooleanField(default=False)
 
     slug = models.SlugField(default="", blank=True, null=False, db_index=True)
