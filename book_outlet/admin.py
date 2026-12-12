@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Book, Author
+# > Without registering your models in this admin.py file, you cannot see its related fields and data in the dashboard.
+# You can still access them via the shell though
+from .models import Book, Author, Address, Country
 
 # Register your models here.
 """
@@ -33,3 +35,5 @@ class BookAdmin(admin.ModelAdmin):
 # > Then register the Book model here
 admin.site.register(Book, BookAdmin)
 admin.site.register(Author)
+admin.site.register(Address)
+admin.site.register(Country)
