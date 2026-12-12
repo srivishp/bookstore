@@ -4,23 +4,57 @@ from django.urls import reverse
 from django.utils.text import slugify
 
 # Create your models here.
-
 # % If the structure/schema of the model(title, rating etc...) is changed then we have to run makemigrations & migrate again in the terminal
+
+# Creating an Address class to show One-to-One relationship
+class Address(models.Model):
+    street = models.CharField(max_length=80)
+    pin_code = models.CharField(max_length=6)
+    city = models.CharField(max_length=80)
+    country = models.CharField(max_length=80)
+
+
+# We are creating another class for Author
+# Stores Author data with a One-to-Many relationship with books.
+
+
+class Author(models.Model):
+    first_name = models.CharField(max_length=50)
+    last_name = models.CharField(max_length=50)
+
+    def full_name(self):
+        # This method below will display the names properly or else it just shows Author (object) instead of names
+        return f"{self.first_name} {self.last_name}"
+
+    def __str__(self):
+        return self.full_name()
 
 
 class Book(models.Model):
-    #! Everytime a new field is added to the DB, we must do makemigrations & migrate in the shell or else the DB and code won't sync
+     #! Everytime a new field is added to the DB, we must do makemigrations & migrate in the shell or else the DB and code won't sync
     # Check django docs for the below Fields
     # ? Django will automatically pluralize and create a Books table
     # It will also create an id field automatically, that field will automatically have a db_index. We are using the id as a primary key, although we can set primaryKey = true for other fields
+
     title = models.CharField(max_length=80)
     rating = models.IntegerField(
         validators=[MinValueValidator(1), MaxValueValidator(5)])
-    # null = True says this value can be null. If you don't set it, Django will ask you.
+ # null = True says this value can be null. If you don't set it, Django will ask you.
     # blank = True allows the field to be empty
-    author = models.CharField(blank=True, max_length=30)
+
+    
+    # >  We are setting author to be a foreign key
+    # # Value inserted here is a pointer at an entry in the Author table.
+    # % This is a one to many relationship. One author can have many books, but a book can only have one author.
+    # Here, on_delete handles deletions of an author.
+    # If an author is deleted, we can either delete all their books or set the author to null. We will set it to CASCADE.
+    # ? related_name tells django what class we are relating Author to. If nothing is set Django by default does "book_set"
+    # ? Takes lowercase of class name and appends _set to it. In the shell we can do, jrr.books and we get list of books by jrr tolkien
+    # Of course we need to set jrr = Author.objects.get(...) before we run this
+    author = models.ForeignKey(
+        Author, on_delete=models.CASCADE, null=True, related_name="books")
     isBestSelling = models.BooleanField(default=False)
-    # Adding a slug field
+# Adding a slug field
     # shows /the-hobbit in the url instead of /0 or something. Keeps it elegant for viewers and for search engines
     # % For the fields that are most used, like the slug, which is used every time someone opens a book, we acan improve the performance by using db_index
     # db_index tells django that this is an index of a database, so the performance is improved
@@ -31,11 +65,13 @@ class Book(models.Model):
     # ? But we may want to see the pre-populated slug url as we type the title, so there are other ways to do that in the admin.py file
     slug = models.SlugField(default="", blank=True, null=False, db_index=True)
 
-    # > get_absolute_url() is a model method that returns the canonical URL path for a specific model instance.
-    # # It keeps your links consistent across templates, views, and the Django admin instead of hardcoding paths everywhere.
 
+     # > get_absolute_url() is a model method that returns the canonical URL path for a specific model instance.
+    # # It keeps your links consistent across templates, views, and the Django admin instead of hardcoding paths everywhere.
+    
     def get_absolute_url(self):
-        # Using get_absolute_url & reverse funtion to build the URL for the details page using the id(later we have changed the id to slug)
+
+         # Using get_absolute_url & reverse funtion to build the URL for the details page using the id(later we have changed the id to slug)
         # * Here, this method, the reverse function and the id of the book are all provided by django
         return reverse("book-detail", args=[self.slug])
 

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Book
+from .models import Book, Author
 
 # Register your models here.
 """
@@ -32,3 +32,4 @@ class BookAdmin(admin.ModelAdmin):
 # % Create an admin super user by running python manage.py createsuperuser
 # > Then register the Book model here
 admin.site.register(Book, BookAdmin)
+admin.site.register(Author)
