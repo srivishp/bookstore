@@ -4,7 +4,7 @@ from django.urls import reverse
 from django.utils.text import slugify
 
 # Create your models here.
-
+# % If the structure/schema of the model(title, rating etc...) is changed then we have to run makemigrations & migrate again in the terminal
 
 # Creating an Address class to show One-to-One relationship
 class Address(models.Model):
